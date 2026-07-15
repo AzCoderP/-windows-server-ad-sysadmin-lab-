@@ -1,0 +1,279 @@
+================================================================================
+           SİSTEM İDARƏETMƏSİ - CLI ƏMRLƏRİ (PowerShell & CMD)
+           System Administration - CLI Commands Reference
+           Azərbaycan / English - Müəllim üçün Ən Yaxşı Təqdimat
+================================================================================
+
+Bu sənəd sistem administratoru olmaq üçün öyrənilməsi vacib olan bütün əsas CLI 
+əmrlərini əhatə edir. Hər əmr üçün Azərbaycan dilində izah və İngilis tərcüməsi 
+verilib. Layihədə istifadə olunan əmrlər xüsusilə vurğulanıb.
+
+================================================================================
+                        1. ƏSAS NAVİQASİYA VƏ FAYL ƏMƏLİYYATLARI
+                        Basic Navigation and File Operations
+================================================================================
+
+cd / chdir          - Cari qovluğu dəyişir (Change Directory)
+                      Changes the current directory.
+
+dir / ls            - Qovluqdakı fayl və qovluqları siyahıya alır (Directory List)
+                      Lists files and directories.
+
+mkdir / md          - Yeni qovluq yaradır (Make Directory)
+                      Creates a new directory.
+
+rmdir / rd          - Boş qovluğu silir (Remove Directory)
+                      Removes an empty directory.
+
+del / erase         - Faylı silir (Delete file)
+                      Deletes one or more files.
+
+copy / cp           - Faylı köçürür (Copy file)
+                      Copies one or more files.
+
+move / mv           - Fayl və ya qovluğu köçürür (Move file/folder)
+                      Moves files or directories.
+
+ren / rename        - Fayl və ya qovluğun adını dəyişir (Rename)
+                      Renames a file or directory.
+
+type / cat          - Faylın məzmununu göstərir (Display file content)
+                      Displays the contents of a text file.
+
+echo                - Mətni ekrana və ya fayla yazır (Echo text)
+                      Displays messages or turns command echoing on/off.
+
+================================================================================
+                        2. ŞƏBƏKƏ ƏMRLƏRİ (Network Commands)
+================================================================================
+
+ipconfig            - IP konfiqurasiyasını göstərir və yeniləyir
+                      Displays and refreshes IP configuration.
+
+ping                - Şəbəkə bağlantısını yoxlayır (Test connectivity)
+                      Tests network connectivity to a host.
+
+tracert             - Paketin marşrutunu izləyir (Trace route)
+                      Traces the route packets take to a destination.
+
+nslookup            - DNS sorğuları edir (DNS lookup)
+                      Queries DNS servers for domain information.
+
+netstat             - Şəbəkə bağlantılarını və portları göstərir
+                      Displays active connections and listening ports.
+
+arp                 - ARP cədvəlini göstərir/dəyişir (Address Resolution Protocol)
+                      Displays or modifies the ARP cache.
+
+route               - Marşrut cədvəlini idarə edir (Routing table)
+                      Displays or modifies the routing table.
+
+netsh               - Şəbəkə konfiqurasiyasını dəyişir (Network Shell)
+                      Configures network settings (advanced).
+
+Get-NetAdapter      - PowerShell: Şəbəkə adapterlərini göstərir
+                      Gets the network adapters.
+
+Test-NetConnection  - PowerShell: Şəbəkə bağlantısını test edir
+                      Performs network connectivity tests.
+
+================================================================================
+                        3. İSTİFADƏÇİ VƏ QRUP İDARƏETMƏSİ
+                        User and Group Management
+================================================================================
+
+net user            - İstifadəçiləri yaradır, dəyişir, silir
+                      Manages user accounts.
+
+net group           - Qrupları idarə edir (Manage groups)
+                      Manages local groups.
+
+net localgroup      - Yerli qrupları idarə edir
+                      Manages local security groups.
+
+whoami              - Cari istifadəçi məlumatını göstərir
+                      Displays current user information.
+
+New-LocalUser       - PowerShell: Yeni yerli istifadəçi yaradır
+                      Creates a new local user account.
+
+Remove-LocalUser    - PowerShell: Yerli istifadəçini silir
+                      Deletes a local user account.
+
+Add-LocalGroupMember - PowerShell: İstifadəçini qrupa əlavə edir
+                      Adds a user to a local group.
+
+Get-LocalUser       - PowerShell: Yerli istifadəçiləri siyahıya alır
+                      Gets local user accounts.
+
+================================================================================
+                        4. AKTİV DİREKTORİYA (Active Directory) ƏMRLƏRİ
+================================================================================
+
+dsadd user          - AD-də yeni istifadəçi yaradır
+                      Creates a new user in Active Directory.
+
+dsmod user          - AD istifadəçisini dəyişir
+                      Modifies an existing AD user.
+
+dsrm                - AD obyektini silir (Remove AD object)
+                      Removes an Active Directory object.
+
+dsquery             - AD-də obyekt axtarır (Query AD)
+                      Queries Active Directory for objects.
+
+dsmove              - AD obyektini köçürür
+                      Moves or renames an AD object.
+
+netdom              - Domen və trust idarəetməsi
+                      Manages domain and trust relationships.
+
+repadmin            - Replikasiya vəziyyətini yoxlayır
+                      Checks Active Directory replication status.
+
+dcdiag              - Domen nəzarətçisini diaqnoz edir
+                      Analyzes the state of domain controllers.
+
+Get-ADUser          - PowerShell: AD istifadəçisini alır
+                      Gets one or more Active Directory users.
+
+New-ADUser          - PowerShell: Yeni AD istifadəçisi yaradır
+                      Creates a new Active Directory user.
+
+Set-ADUser          - PowerShell: AD istifadəçisini konfiqurasiya edir
+                      Modifies an Active Directory user.
+
+================================================================================
+                        5. XİDMƏTLƏR VƏ PROSESLƏR (Services & Processes)
+================================================================================
+
+tasklist            - İşləyən prosesləri siyahıya alır
+                      Displays a list of running processes.
+
+taskkill            - Prosesi dayandırır (Kill process)
+                      Terminates one or more processes.
+
+sc                  - Xidmətləri idarə edir (Service Control)
+                      Manages Windows services.
+
+net start           - Xidməti başladır
+                      Starts a Windows service.
+
+net stop            - Xidməti dayandırır
+                      Stops a Windows service.
+
+Get-Service         - PowerShell: Xidmətləri göstərir
+                      Gets the services on the computer.
+
+Start-Service       - PowerShell: Xidməti başladır
+                      Starts one or more stopped services.
+
+Stop-Service        - PowerShell: Xidməti dayandırır
+                      Stops one or more running services.
+
+Get-Process         - PowerShell: Prosesləri göstərir
+                      Gets the processes running on the computer.
+
+================================================================================
+                        6. DİSK VƏ YADDAŞ (Disk & Storage)
+================================================================================
+
+diskpart            - Disk bölmələrini idarə edir (advanced)
+                      Manages disk partitions and volumes.
+
+chkdsk              - Disk yoxlaması edir (Check disk)
+                      Checks a disk for errors and repairs them.
+
+format              - Diski formatlaşdırır
+                      Formats a disk for use with Windows.
+
+wmic logicaldisk    - Məntiqi diskləri göstərir
+                      Displays logical disk information.
+
+Get-Volume          - PowerShell: Həcmləri göstərir
+                      Gets the volumes on the computer.
+
+Get-Disk            - PowerShell: Fiziki diskləri göstərir
+                      Gets one or more disks.
+
+================================================================================
+                        7. SİSTEM MƏLUMATI (System Information)
+================================================================================
+
+systeminfo          - Sistem məlumatını ətraflı göstərir
+                      Displays detailed system configuration.
+
+ver                 - Windows versiyasını göstərir
+                      Displays the Windows version.
+
+hostname            - Kompüter adını göstərir
+                      Displays the computer name.
+
+Get-ComputerInfo    - PowerShell: Kompüter haqqında ətraflı məlumat
+                      Gets comprehensive system information.
+
+Get-EventLog        - PowerShell: Hadisə jurnallarını oxuyur
+                      Gets the events in an event log.
+
+================================================================================
+                        8. TƏHLÜKƏSİZLİK VƏ FİREWALL (Security & Firewall)
+================================================================================
+
+netsh advfirewall   - Firewall qaydalarını idarə edir
+                      Configures Windows Firewall with Advanced Security.
+
+net accounts        - Parol və hesab siyasətini idarə edir
+                      Manages password and account policies.
+
+secedit             - Təhlükəsizlik siyasətini konfiqurasiya edir
+                      Configures security policies.
+
+Get-NetFirewallRule - PowerShell: Firewall qaydalarını göstərir
+                      Gets firewall rules.
+
+================================================================================
+                        9. POWER SHELL ƏSAS ƏMRLƏRİ (Essential PowerShell)
+================================================================================
+
+Get-Command         - Mövcud əmrləri siyahıya alır
+                      Gets all commands.
+
+Get-Help            - Əmr haqqında kömək alır (Help)
+                      Displays help about PowerShell commands.
+
+Get-Member          - Obyektin xüsusiyyətlərini və metodlarını göstərir
+                      Gets the properties and methods of objects.
+
+Where-Object        - Şərtə görə filtrləyir (Filter)
+                      Filters objects based on their properties.
+
+Select-Object       - Xüsusiyyətləri seçir (Select properties)
+                      Selects specified properties of an object.
+
+Export-Csv          - Məlumatı CSV faylına ixrac edir
+                      Exports data to a CSV file.
+
+Import-Module       - Modul idxal edir
+                      Imports a module into the current session.
+
+================================================================================
+                        10. LAYİHƏDƏ İSTİFADƏ OLUNAN ƏSAS SKRİPTLƏR
+                        Key Scripts Used in This Project
+================================================================================
+
+.\Run-All-ServerSetup.ps1     - Bütün quraşdırma skriptlərini işə salır
+.\01-Install-DomainController.ps1 - Domen nəzarətçisini quraşdırır
+.\03-Setup-AD-Structure.ps1   - AD strukturunu (OU, istifadəçi, qrup) yaradır
+.\06-Setup-GroupPolicy.ps1    - Qrup Siyasətlərini tətbiq edir
+
+================================================================================
+                              QEYDLƏR / NOTES
+================================================================================
+
+- PowerShell əmrləri (Get-*, New-*, Set-*) daha müasir və tövsiyə olunur.
+- CMD əmrləri (net, ipconfig, ping) hələ də geniş istifadə olunur.
+- Hər əmri `Get-Help <əmr> -Full` ilə ətraflı öyrənin.
+- Real layihədə skriptləri test edin və sənədləşdirin.
+
+Bu sənəd müəllimə CLI bacarıqlarınızı ən yaxşı şəkildə göstərmək üçün hazırlanıb.
+================================================================================

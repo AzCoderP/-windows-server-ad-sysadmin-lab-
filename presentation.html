@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>b17son.local — İnteraktiv Layihə Bələdçisi</title>
+  <style>
+    :root {
+      --navy: #21295c;
+      --deep: #065a82;
+      --teal: #1c7293;
+      --mint: #02c39a;
+      --ice: #cadcfc;
+      --bg: #f4f7fb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --white: #ffffff;
+      --pass: #16a34a;
+      --fail: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Calibri, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--deep));
+      color: var(--white);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    header h1 { font-size: 1.8rem; margin-bottom: 0.4rem; }
+    header p { color: var(--ice); font-size: 0.95rem; }
+    .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+    .progress-wrap {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(33, 41, 92, 0.08);
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    .progress-bar {
+      height: 10px;
+      background: var(--ice);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--mint));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    .step-nav {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .step-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--ice);
+      background: var(--white);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .step-dot:hover { border-color: var(--teal); color: var(--teal); }
+    .step-dot.active {
+      background: var(--deep);
+      border-color: var(--deep);
+      color: var(--white);
+    }
+    .step-dot.done {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: var(--navy);
+    }
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 12px rgba(33, 41, 92, 0.08);
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .card.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card h2 {
+      color: var(--navy);
+      font-size: 1.3rem;
+      margin-bottom: 0.3rem;
+    }
+    .card .badge {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--navy);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+    .card p, .card li { color: var(--text); font-size: 0.95rem; }
+    .card ul { margin: 0.8rem 0 0.8rem 1.2rem; }
+    .card li { margin-bottom: 0.35rem; }
+    pre {
+      background: var(--navy);
+      color: var(--ice);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      margin: 1rem 0;
+      line-height: 1.45;
+    }
+    .verify {
+      background: #f0fdf4;
+      border-left: 4px solid var(--pass);
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    .verify strong { color: var(--pass); }
+    .warn {
+      background: #fff7ed;
+      border-left: 4px solid #d97706;
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-top: 0.8rem;
+      font-size: 0.88rem;
+    }
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    button {
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-prev {
+      background: var(--ice);
+      color: var(--navy);
+    }
+    .btn-next {
+      background: var(--deep);
+      color: var(--white);
+    }
+    .btn-check {
+      background: var(--mint);
+      color: var(--navy);
+    }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--ice);
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+    }
+    th { background: var(--deep); color: var(--white); }
+    tr:nth-child(even) { background: #f8fafc; }
+    .arch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+    .arch-box {
+      border: 2px solid var(--teal);
+      border-radius: 8px;
+      padding: 0.8rem;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .arch-box strong { display: block; color: var(--deep); font-size: 1rem; margin-bottom: 0.3rem; }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    @media (max-width: 600px) {
+      .arch { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>System Administrator Final Layihə</h1>
+    <p>b17son.local — İnteraktiv Addım-Addım Bələdçi</p>
+  </header>
+
+  <div class="container">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Tərəqqi</span>
+        <span id="progressText">0 / 12 addım</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="step-nav" id="stepNav"></div>
+
+    <!-- Step 0 -->
+    <div class="card active" data-step="0">
+      <span class="badge">Giriş</span>
+      <h2>Layihənin Məqsədi</h2>
+      <p>Real şirkət ssenarisində Windows Server üzərində tam işlək domen infrastrukturu qurmaq.</p>
+      <ul>
+        <li>1 Domain Controller (Windows Server 2019 Core)</li>
+        <li>2 Client: HR1 və SMM1 (Windows 10/11 Pro)</li>
+        <li>VMware NAT şəbəkəsi: 192.168.10.0/24</li>
+      </ul>
+      <div class="arch">
+        <div class="arch-box"><strong>DC1</strong>192.168.10.10<br>AD + DHCP + DNS</div>
+        <div class="arch-box"><strong>HR1</strong>DHCP client<br>OU=HR</div>
+        <div class="arch-box"><strong>SMM1</strong>DHCP client<br>OU=SMM</div>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="card" data-step="1">
+      <span class="badge">Addım 1</span>
+      <h2>VMware NAT Konfiqurasiyası</h2>
+      <p>VMware öz DHCP-sini söndürün ki, server DHCP işlətsin.</p>
+      <ul>
+        <li>VMware → Edit → Virtual Network Editor</li>
+        <li>VMnet8 (NAT) → NAT Settings</li>
+        <li>"Use local DHCP service..." seçimini SİLİN</li>
+      </ul>
+      <div class="warn">⚠️ Bu addımı etməsəniz client-lar IP ala bilməz!</div>
+      <div class="verify"><strong>Yoxla:</strong> Server DHCP scope aktiv olmalıdır.</div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="card" data-step="2">
+      <span class="badge">Addım 2</span>
+      <h2>Server IP və Rename</h2>
+      <pre>New-NetIPAddress -InterfaceIndex (Get-NetAdapter | ? Status -eq Up).ifIndex `
+  -IPAddress 192.168.10.10 -PrefixLength 24 -DefaultGateway 192.168.10.1
+Set-DnsClientServerAddress -InterfaceIndex (Get-NetAdapter | ? Status -eq Up).ifIndex `
+  -ServerAddresses 127.0.0.1
+Rename-Computer -NewName DC1 -Restart</pre>
+      <div class="verify"><strong>Yoxla:</strong> ipconfig → IP: 192.168.10.10</div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="card" data-step="3">
+      <span class="badge">Addım 3</span>
+      <h2>Active Directory (Domain Controller)</h2>
+      <pre>Install-WindowsFeature AD-Domain-Services, DNS -IncludeManagementTools
+$pwd = ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force
+Install-ADDSForest -DomainName "b17son.local" `
+  -DomainNetbiosName "B17SON" `
+  -SafeModeAdministratorPassword $pwd -InstallDns -Force</pre>
+      <div class="verify"><strong>Yoxla:</strong> Get-ADDomain → DNSRoot: b17son.local</div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="card" data-step="4">
+      <span class="badge">Addım 4</span>
+      <h2>DHCP Server</h2>
+      <pre>Install-WindowsFeature DHCP -IncludeManagementTools
+Add-DhcpServerv4Scope -Name "B17SON Client Scope" `
+  -StartRange 192.168.10.51 -EndRange 192.168.10.150 -SubnetMask 255.255.255.0
+Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 `
+  -DnsServer 192.168.10.10 -Router 192.168.10.1 -DnsDomain b17son.local
+Add-DhcpServerInDC -DnsName "DC1.b17son.local"</pre>
+      <div class="verify"><strong>Yoxla:</strong> HR1-də ipconfig /all → IP .51-.150 arası</div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="card" data-step="5">
+      <span class="badge">Addım 5</span>
+      <h2>DNS — YouTube Bloklama</h2>
+      <pre>Add-DnsServerPrimaryZone -Name "youtube.com" -ZoneFile "youtube.com.dns"
+Add-DnsServerResourceRecordA -Name "@" -ZoneName "youtube.com" -IPv4Address "0.0.0.0"
+Add-DnsServerResourceRecordA -Name "www" -ZoneName "youtube.com" -IPv4Address "0.0.0.0"</pre>
+      <div class="verify"><strong>Yoxla:</strong> nslookup youtube.com → Address: 0.0.0.0</div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="card" data-step="6">
+      <span class="badge">Addım 6</span>
+      <h2>AD Strukturu — OU, Qruplar, İstifadəçilər</h2>
+      <pre>Import-Module ActiveDirectory
+New-ADOrganizationalUnit -Name "HR"  -Path "DC=b17son,DC=local"
+New-ADOrganizationalUnit -Name "SMM" -Path "DC=b17son,DC=local"
+New-ADGroup -Name "HR_users"  -GroupScope Global -GroupCategory Security `
+  -Path "OU=HR,DC=b17son,DC=local"
+New-ADGroup -Name "SMM_users" -GroupScope Global -GroupCategory Security `
+  -Path "OU=SMM,DC=b17son,DC=local"</pre>
+      <p>HR və SMM istifadəçilərini yaradın və qruplara əlavə edin.</p>
+      <div class="verify"><strong>Yoxla:</strong> AD Users & Computers-da OU, group və user-lər görünür</div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="card" data-step="7">
+      <span class="badge">Addım 7</span>
+      <h2>Shared Folder + NTFS İcazələri</h2>
+      <pre>New-Item -Path "C:\Shared\HR"  -ItemType Directory -Force
+New-Item -Path "C:\Shared\SMM" -ItemType Directory -Force
+New-SmbShare -Name "Shared" -Path "C:\Shared" -FullAccess "BUILTIN\Administrators"</pre>
+      <table>
+        <tr><th>İstifadəçi</th><th>\\DC1\Shared\HR</th><th>\\DC1\Shared\SMM</th></tr>
+        <tr><td>HR</td><td>✅ İcazə var</td><td>❌ Access Denied</td></tr>
+        <tr><td>SMM</td><td>❌ Access Denied</td><td>✅ İcazə var</td></tr>
+      </table>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="card" data-step="8">
+      <span class="badge">Addım 8</span>
+      <h2>FSRM — Media Fayl Bloklama</h2>
+      <p>JPG, PNG, MP4 fayllarının kopyalanmasını bloklayın.</p>
+      <pre>Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools
+New-FsrmFileGroup -Name "Blocked_Media" -IncludePattern @("*.jpg","*.jpeg","*.png","*.mp4")
+New-FsrmFileScreenTemplate -Name "Block_Media_Files" -IncludeGroup "Blocked_Media" -Active
+New-FsrmFileScreen -Path "C:\Shared\HR"  -Template "Block_Media_Files" -Active
+New-FsrmFileScreen -Path "C:\Shared\SMM" -Template "Block_Media_Files" -Active</pre>
+      <div class="verify"><strong>Yoxla:</strong> test.jpg kopyala → bloklanmalıdır</div>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="card" data-step="9">
+      <span class="badge">Addım 9</span>
+      <h2>Group Policy — CMD</h2>
+      <table>
+        <tr><th>GPO</th><th>OU</th><th>Nəticə</th></tr>
+        <tr><td>GPO_HR_Block_CommandPrompt</td><td>HR</td><td>cmd BLOKLANIR</td></tr>
+        <tr><td>GPO_SMM_Allow_CommandPrompt</td><td>SMM</td><td>cmd AÇIQDIR</td></tr>
+      </table>
+      <div class="verify"><strong>Yoxla:</strong> HR1-də Win+R → cmd (blok) | SMM1-də cmd (açıq)</div>
+    </div>
+
+    <!-- Step 10 -->
+    <div class="card" data-step="10">
+      <span class="badge">Addım 10</span>
+      <h2>Client — HR1 Domain Join</h2>
+      <div class="warn">⚠️ Windows 10/11 <strong>Pro</strong> lazımdır. Home edition domain-ə qoşula bilməz!</div>
+      <pre>Rename-Computer -NewName HR1 -Restart
+# Restartdan sonra:
+$cred = Get-Credential
+Add-Computer -DomainName "b17son.local" -Credential $cred `
+  -OUPath "OU=HR,DC=b17son,DC=local" -Force -Restart
+# Login: HR / parol</pre>
+    </div>
+
+    <!-- Step 11 -->
+    <div class="card" data-step="11">
+      <span class="badge">Addım 11</span>
+      <h2>Client — SMM1 Domain Join</h2>
+      <pre>Rename-Computer -NewName SMM1 -Restart
+$cred = Get-Credential
+Add-Computer -DomainName "b17son.local" -Credential $cred `
+  -OUPath "OU=SMM,DC=b17son,DC=local" -Force -Restart
+# Login: SMM / parol</pre>
+      <div class="verify"><strong>Yoxla:</strong> Get-ADComputer -Filter * → HR1 və SMM1 görünür</div>
+    </div>
+
+    <!-- Step 12 -->
+    <div class="card" data-step="12">
+      <span class="badge">Final</span>
+      <h2>Müəllimə Göstərmə — Demo Axını</h2>
+      <ol style="margin-left:1.2rem">
+        <li>Serverdə: <code>Get-ADDomain</code></li>
+        <li>HR1-də: <code>ipconfig /all</code> (DHCP IP)</li>
+        <li>Client-də: <code>nslookup youtube.com</code> → 0.0.0.0</li>
+        <li>HR ilə \\DC1\Shared\HR (OK) və \\DC1\Shared\SMM (Denied)</li>
+        <li>test.jpg kopyala → FSRM blok</li>
+        <li>HR1 cmd blok, SMM1 cmd açıq</li>
+        <li>Serverdə: <code>.\08-Verify-Project.ps1</code> → 11/11 PASS</li>
+      </ol>
+      <div class="verify"><strong>Təbrik edirik!</strong> Layihə tamamlandı. 🎉</div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-prev" id="btnPrev" disabled>← Əvvəlki</button>
+      <button class="btn-check" id="btnCheck">✓ Tamamlandı</button>
+      <button class="btn-next" id="btnNext">Növbəti →</button>
+    </div>
+  </div>
+
+  <footer>
+    b16-sysadmin-project · C:\Users\cavid\b16-sysadmin-project
+  </footer>
+
+  <script>
+    const TOTAL = 13;
+    let current = 0;
+    const completed = new Set();
+
+    const stepNav = document.getElementById("stepNav");
+    const cards = document.querySelectorAll(".card");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnCheck = document.getElementById("btnCheck");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement("button");
+      dot.className = "step-dot";
+      dot.textContent = i;
+      dot.title = `Addım ${i}`;
+      dot.addEventListener("click", () => goTo(i));
+      stepNav.appendChild(dot);
+    }
+
+    function updateUI() {
+      cards.forEach((c) => c.classList.toggle("active", +c.dataset.step === current));
+      document.querySelectorAll(".step-dot").forEach((d, i) => {
+        d.classList.toggle("active", i === current);
+        d.classList.toggle("done", completed.has(i));
+      });
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === TOTAL - 1;
+      const pct = Math.round((completed.size / TOTAL) * 100);
+      progressFill.style.width = pct + "%";
+      progressText.textContent = `${completed.size} / ${TOTAL} addım`;
+    }
+
+    function goTo(n) {
+      current = n;
+      updateUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    btnPrev.addEventListener("click", () => goTo(current - 1));
+    btnNext.addEventListener("click", () => goTo(current + 1));
+    btnCheck.addEventListener("click", () => {
+      completed.add(current);
+      updateUI();
+      if (current < TOTAL - 1) goTo(current + 1);
+    });
+
+    const saved = localStorage.getItem("b17son-progress");
+    if (saved) {
+      JSON.parse(saved).forEach((i) => completed.add(i));
+    }
+    setInterval(() => {
+      localStorage.setItem("b17son-progress", JSON.stringify([...completed]));
+    }, 2000);
+
+    updateUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+VMware NAT - DHCP Konfliktinin aradan qaldirilmasi
+==================================================
+
+Layihede server oz DHCP-sini vermelidir. VMware NAT default olaraq oz DHCP-sini isledir.
+
+ADDIMLAR:
+1. VMware Workstation -> Edit -> Virtual Network Editor
+2. "VMnet8 (NAT)" secin -> "NAT Settings"
+3. "Use local DHCP service to distribute IP addresses to VMs" secimini SILIN (uncheck)
+4. OK -> Apply
+
+Sizin layihe subnetiniz: 192.168.10.0/24
+- Server IP (statik)  : 192.168.10.10
+- Gateway             : 192.168.10.1
+- DHCP range (server) : 192.168.10.51 - 192.168.10.150
+
+Server konsolunda 'ipconfig' ile yoxlayin; ferqlidirsə 00-Config.ps1-de deyisin.
+
+Client VM-lar:
+- Network Adapter: NAT
+- 2 eded Windows 10/11 Pro VM (HR1 ve SMM1)
+- ISO: Windows 10/11 Pro (Home domain join desteklemir)

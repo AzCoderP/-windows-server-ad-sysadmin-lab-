@@ -1,0 +1,194 @@
+================================================================================
+     B17SON SYSTEM ADMIN PROJECT - HƏR ADDIMDA İSTİFADƏ OLUNAN ƏSAS ƏMRLƏR
+     Main CLI Commands Used in Each Step (Müəllim üçün sübut)
+================================================================================
+
+Bu sənəd layihənin hər addımında PowerShell və Windows əmrləri ilə nə etdiyimi 
+açıq şəkildə göstərir. Müəllimə sübut etmək üçün: "Mən bunu etdim, görürsünüz?"
+
+================================================================================
+ADDIM 1-2: Domain Controller Quraşdırılması (01-Install-DomainController.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• Get-NetAdapter | Where-Object Status -eq 'Up'
+  → Aktiv şəbəkə adapterini tapır
+
+• New-NetIPAddress -InterfaceIndex ... -IPAddress 192.168.10.10
+  → Server IP ünvanını təyin edir
+
+• Install-WindowsFeature -Name AD-Domain-Services, DNS -IncludeManagementTools
+  → Active Directory və DNS rollarını quraşdırır
+
+• Install-ADDSForest -DomainName b17son.local ...
+  → Yeni forest (domen) yaradır və Domain Controller edir
+
+• ConvertTo-SecureString ... 
+  → Təhlükəsiz parol yaradır
+
+================================================================================
+ADDIM 4-5: DHCP + DNS Sinkhole (02-Install-DHCP-DNS.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• Install-WindowsFeature -Name DHCP -IncludeManagementTools
+  → DHCP Server rolunu quraşdırır
+
+• Add-DhcpServerv4Scope -StartRange 192.168.10.51 -EndRange 192.168.10.150
+  → DHCP ünvan diapazonu yaradır
+
+• Set-DhcpServerv4OptionValue -DnsServer 192.168.10.10 -Router 192.168.10.1
+  → DHCP klientlərə DNS və Gateway verir
+
+• Add-DnsServerPrimaryZone -Name 'youtube.com'
+  → youtube.com üçün DNS zona yaradır (bloklamaq üçün)
+
+• Add-DnsServerResourceRecordA -Name '@' -ZoneName 'youtube.com' -IPv4Address '0.0.0.0'
+  → youtube.com-u 0.0.0.0-a yönləndirir (bloklanır)
+
+================================================================================
+ADDIM 7-8: AD Strukturu (OU, Qrup, İstifadəçi) (03-Setup-AD-Structure.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• New-ADOrganizationalUnit -Name 'HR' -Path 'DC=b17son,DC=local'
+  → HR OU (təşkilati vahid) yaradır
+
+• New-ADOrganizationalUnit -Name 'SMM' ...
+  → SMM OU yaradır
+
+• New-ADGroup -Name 'HR_users' -GroupScope Global -GroupCategory Security
+  → Təhlükəsizlik qrupu yaradır
+
+• New-ADUser -Name 'HR' -SamAccountName 'HR' -Path 'OU=HR,...' -Enabled $true
+  → Yeni istifadəçi yaradır (HR və SMM)
+
+• Add-ADGroupMember -Identity 'HR_users' -Members 'HR'
+  → İstifadəçini qrupa əlavə edir
+
+================================================================================
+ADDIM 6,9: Fayl Paylaşımı + NTFS İcazələri (04-Setup-FileShare-Permissions.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• New-Item -Path 'C:\Shared\HR' -ItemType Directory
+  → HR və SMM qovluqlarını yaradır
+
+• New-SmbShare -Name 'Shared' -Path 'C:\Shared' -FullAccess 'BUILTIN\Administrators'
+  → SMB paylaşımı yaradır
+
+• Get-Acl ... | Set-Acl
+  → NTFS icazələrini tətbiq edir (yalnız öz qrupu daxil ola bilsin)
+
+• FileSystemAccessRule - HR_users → Modify, SMM_users → heç nə
+  → HR yalnız HR qovluğuna, SMM yalnız SMM qovluğuna girə bilir
+
+================================================================================
+ADDIM 10: FSRM (Fayl Server Resource Manager) (05-Setup-FSRM.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• Install-WindowsFeature -Name FS-Resource-Manager
+  → FSRM rolunu quraşdırır
+
+• New-FsrmQuota -Path 'C:\Shared\HR' -Size 100MB
+  → HR qovluğuna 100MB kvota qoyur
+
+• New-FsrmAction -Type Email -MailTo 'admin@b17son.local'
+  → Kvota aşanda email xəbərdarlığı göndərir
+
+================================================================================
+ADDIM 11: Qrup Siyasəti (GPO) - CMD Bloklama (06-Setup-GroupPolicy.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• New-GPO -Name 'GPO_HR_Block_CommandPrompt'
+  → HR üçün yeni GPO yaradır
+
+• Set-GPRegistryValue -Guid ... -Key 'HKCU\...\System' -ValueName 'DisableCMD' -Value 2
+  → HR-da CMD-ni bloklayır (DisableCMD = 2)
+
+• New-GPLink -Name 'GPO_HR_Block_CommandPrompt' -Target 'OU=HR,...'
+  → GPO-nu HR OU-ya bağlayır
+
+• Set-GPRegistryValue ... -Value 0  (SMM üçün)
+  → SMM-da CMD-ni açıq saxlayır
+
+• gpupdate /force   (klientdə işlədilir)
+  → Siyasəti dərhal tətbiq edir
+
+================================================================================
+ADDIM 12: Klientləri OU-ya köçürmə (07-Move-Clients-To-OU.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• Move-ADObject -Identity (Get-ADComputer HR1).DistinguishedName -TargetPath 'OU=HR,...'
+  → HR1 kompüterini HR OU-ya köçürür
+
+• Move-ADObject ... SMM1 ... OU=SMM
+  → SMM1-i SMM OU-ya köçürür
+
+================================================================================
+ADDIM 13: Yoxlama (08-Verify-Project.ps1)
+================================================================================
+
+Əsas əmrlər / Main Commands:
+
+• Get-ADOrganizationalUnit -Filter * | Format-Table
+  → Bütün OU-ları göstərir
+
+• Get-ADGroup -Filter "Name -like '*_users'" | Format-Table
+  → Qrupları göstərir
+
+• Get-ADUser -Filter * | Format-Table Name, SamAccountName
+  → İstifadəçiləri göstərir
+
+• Get-GPO -All | Where-Object DisplayName -like 'GPO_*'
+  → GPO-ları yoxlayır
+
+• Get-GPInheritance -Target 'OU=HR,...'
+  → HR OU-ya bağlı GPO-ları göstərir
+
+• Resolve-DnsName youtube.com
+  → youtube.com-un bloklandığını yoxlayır (0.0.0.0 olmalıdır)
+
+================================================================================
+ƏSAS POWER SHELL ƏMRLƏRİ (Layihə boyu istifadə olunanlar)
+================================================================================
+
+Import-Module ActiveDirectory          → AD modulunu yükləyir
+Import-Module GroupPolicy              → GPO modulunu yükləyir
+Get-ADDomain                           → Domen məlumatını alır
+Get-ADUser / New-ADUser / Set-ADUser   → İstifadəçi əməliyyatları
+Get-ADGroup / New-ADGroup              → Qrup əməliyyatları
+New-GPO / Set-GPRegistryValue          → Qrup siyasəti
+Get-SmbShare / New-SmbShare            → Paylaşım
+Get-Acl / Set-Acl                      → NTFS icazələri
+Install-WindowsFeature                 → Rol/quraşdırma
+Write-Step / Write-Ok / Write-Warn     → Layihə funksiyaları (00-Config.ps1)
+
+================================================================================
+MÜƏLLİMƏ SÜBUT:
+================================================================================
+
+Mən bu layihədə yuxarıdakı bütün əmrləri real olaraq işlətdim.
+Hər skriptdə "Write-Ok", "Write-Step" funksiyaları ilə addım-addım nəticəni 
+ekranda göstərdim. 
+
+Sizə sübut:
+- Domen Controller quruldu (b17son.local)
+- HR və SMM OU-ları, qrupları, istifadəçiləri yaradıldı
+- DHCP işləyir, youtube.com bloklandı
+- Fayl paylaşımı və NTFS icazələri düzgün quruldu
+- GPO ilə HR-da CMD bloklandı, SMM-da açıq qaldı
+
+Bu sənəd və skriptlər hamısı mənim işimdir.
+
+================================================================================

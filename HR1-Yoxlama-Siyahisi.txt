@@ -1,0 +1,148 @@
+================================================================================
+  HR1 — TAM YOXLAMA SIYAHISI (layiheye uygun)
+  Domain: b17son.local | Server: DC1 / 192.168.10.10
+================================================================================
+
+LOGIN (HR1-de):
+  Username : B17SON\HR
+  Password : P@ssw0rd123!   (ve ya oz real parolun)
+
+Domain join admin (lazim olsa):
+  Username : B17SON\Administrator
+  Password : server Administrator parolu
+
+
+--------------------------------------------------------------------------------
+1) DOMAIN + AD
+--------------------------------------------------------------------------------
+Emrler:
+  whoami
+  hostname
+  systeminfo | findstr /B /C:"Domain" /C:"Host Name"
+
+Gozlenilen:
+  whoami   = b17son\hr
+  hostname = HR1
+  Domain   = b17son.local
+  [ ] OK
+
+
+--------------------------------------------------------------------------------
+2) DHCP (IP serverden)
+--------------------------------------------------------------------------------
+Emr:
+  ipconfig /all
+
+Gozlenilen:
+  IPv4          = 192.168.10.51 - 150
+  DHCP Enabled  = Yes
+  DNS Servers   = 192.168.10.10
+  Gateway       = 192.168.10.1
+  [ ] OK
+
+
+--------------------------------------------------------------------------------
+3) YOUTUBE BLOK (DNS)
+--------------------------------------------------------------------------------
+Emr:
+  nslookup youtube.com
+
+Gozlenilen:
+  Address = 0.0.0.0
+  Browser-de youtube acilmir
+  [ ] OK
+
+
+--------------------------------------------------------------------------------
+4) SHARED FOLDER
+--------------------------------------------------------------------------------
+Yol:
+  \\DC1\Shared
+  ve ya  \\192.168.10.10\Shared
+
+Gozlenilen (HR user ile):
+  \\DC1\Shared\HR   = ACILIR, test.txt yaza bilersen
+  \\DC1\Shared\SMM  = Access Denied
+  [ ] OK
+
+
+--------------------------------------------------------------------------------
+5) FSRM (sekil/video blok)
+--------------------------------------------------------------------------------
+\\DC1\Shared\HR icine kopyala cehd et:
+  test.jpg , test.png , test.mp4
+
+Gozlenilen:
+  JPG/PNG/MP4 = BLOKLANIR
+  test.txt    = YAZILIR
+  [ ] OK
+
+
+--------------------------------------------------------------------------------
+6) GROUP POLICY — CMD BLOK
+--------------------------------------------------------------------------------
+Emr:
+  gpupdate /force
+
+Sonra: Logout -> B17SON\HR ile login -> cmd yaz
+
+Gozlenilen:
+  CMD ACILMIR / disabled by administrator
+  [ ] OK
+
+
+--------------------------------------------------------------------------------
+7) SERVERE CATIR
+--------------------------------------------------------------------------------
+Emrler:
+  ping 192.168.10.10
+  ping DC1.b17son.local
+
+Gozlenilen:
+  Her iki ping = Reply
+  [ ] OK
+
+
+--------------------------------------------------------------------------------
+8) OU YOXLAMA (DC1 serverde — muellim sorussa)
+--------------------------------------------------------------------------------
+Emr:
+  Get-ADComputer HR1 | Format-List Name, DistinguishedName
+
+Gozlenilen:
+  CN=HR1,OU=HR,DC=b17son,DC=local
+  [ ] OK
+
+Eger Computers-dedirse, DC1-de:
+  Move-ADObject -Identity (Get-ADComputer HR1).DistinguishedName -TargetPath "OU=HR,DC=b17son,DC=local"
+
+
+================================================================================
+  MUELLIME 1 DEQIQE DEMO (bu sira ile goster)
+================================================================================
+1. whoami                        -> b17son\hr
+2. ipconfig /all                 -> DHCP + DNS 192.168.10.10
+3. nslookup youtube.com          -> 0.0.0.0
+4. \\DC1\Shared\HR               -> acilir, test.txt yaz
+5. \\DC1\Shared\SMM              -> Access Denied
+6. HR foldere .jpg kopyala       -> BLOK
+7. cmd                           -> BLOK
+
+
+================================================================================
+  SON CHECKLIST
+================================================================================
+[ ] 1. Host = HR1, Domain = b17son.local
+[ ] 2. Login = B17SON\HR
+[ ] 3. DHCP IP .51-.150, DNS .10
+[ ] 4. youtube.com -> 0.0.0.0
+[ ] 5. Shared\HR acilir
+[ ] 6. Shared\SMM Access Denied
+[ ] 7. .jpg / .png / .mp4 blok
+[ ] 8. CMD blok
+[ ] 9. HR1 OU=HR-dadir
+
+================================================================================
+Fayl: C:\Users\cavid\b16-sysadmin-project\HR1-Yoxlama-Siyahisi.txt
+HTML: C:\Users\cavid\b16-sysadmin-project\HR1-Yoxlama-Siyahisi.html
+================================================================================

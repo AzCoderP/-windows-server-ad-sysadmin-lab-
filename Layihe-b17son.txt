@@ -1,0 +1,318 @@
+================================================================================
+  SYSTEM ADMINISTRATOR FINAL LAYIHE - TAM TELIMAT
+  Domain: b17son.local
+================================================================================
+
+LAYIHENIN PARAMETRLERI (SIZIN KONFIQURASIYANIZ)
+------------------------------------------------
+Domain adi          : b17son.local
+NetBIOS adi         : B17SON
+Server IP           : 192.168.10.10
+Subnet Mask         : 255.255.255.0
+Gateway             : 192.168.10.1
+DHCP araligi        : 192.168.10.51 - 192.168.10.150
+Paylasilan folder   : Shared  (C:\Shared)
+Subfolderler        : HR, SMM
+OU adlari           : HR, SMM
+Qrup adlari         : HR_users, SMM_users
+Istifadeci adlari   : HR, SMM
+Client adlari       : HR1, SMM1
+GPO adlari          : GPO_HR_Block_CommandPrompt  (HR OU - CMD blok)
+                      GPO_SMM_Allow_CommandPrompt (SMM OU - CMD aciq)
+Parol (default)     : P@ssw0rd123!  (ozunuz deyisin)
+
+
+VM LAR (3 EDED)
+---------------
+1. Windows Server 2019 CORE  -> Domain Controller (DC)
+2. Windows 10/11 PRO         -> HR1 (client)
+3. Windows 10/11 PRO         -> SMM1 (client)
+
+Qeyd: Windows Home domain-e qosula bilmez! Yalniz Pro/Enterprise.
+
+
+SEBEKE TELIMATI
+---------------
+- Butun VM-larin network adapteri: NAT ve ya Custom (192.168.10.0/24)
+- VMware istifade edirsinizse NAT DHCP-ni sondurun:
+  Edit -> Virtual Network Editor -> VMnet8 -> NAT Settings
+  "Use local DHCP service..." secimini SILIN
+- Server statik IP alir: 192.168.10.10
+- Client-lar DHCP ile IP alir: 192.168.10.51-150
+
+
+================================================================================
+  BOLME 1: SERVER (WINDOWS SERVER 2019 CORE) - DOMAIN CONTROLLER
+================================================================================
+
+ADDIM 1 - Server IP teyin et
+-----------------------------
+PowerShell (Administrator):
+
+  New-NetIPAddress -InterfaceIndex (Get-NetAdapter | ? Status -eq Up).ifIndex `
+    -IPAddress 192.168.10.10 -PrefixLength 24 -DefaultGateway 192.168.10.1
+  Set-DnsClientServerAddress -InterfaceIndex (Get-NetAdapter | ? Status -eq Up).ifIndex `
+    -ServerAddresses 127.0.0.1
+  Rename-Computer -NewName DC1 -Restart
+
+(Ya da skript: 01-Install-DomainController.ps1)
+
+
+ADDIM 2 - Active Directory (Domain Controller) qur
+---------------------------------------------------
+Restartdan sonra PowerShell (Administrator):
+
+  Install-WindowsFeature AD-Domain-Services, DNS -IncludeManagementTools
+
+  $pwd = ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force
+  Install-ADDSForest `
+    -DomainName "b17son.local" `
+    -DomainNetbiosName "B17SON" `
+    -SafeModeAdministratorPassword $pwd `
+    -InstallDns -Force
+
+Server yeniden baslayacaq.
+
+
+ADDIM 3 - DHCP Server qur
+--------------------------
+  Install-WindowsFeature DHCP -IncludeManagementTools
+
+  Add-DhcpServerv4Scope -Name "B17SON Client Scope" `
+    -StartRange 192.168.10.51 -EndRange 192.168.10.150 `
+    -SubnetMask 255.255.255.0
+
+  Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 `
+    -DnsServer 192.168.10.10 -Router 192.168.10.1 -DnsDomain b17son.local
+
+  Add-DhcpServerInDC -DnsName "DC1.b17son.local"
+
+
+ADDIM 4 - DNS: youtube.com bloklama (0.0.0.0)
+------------------------------------------------
+  Add-DnsServerPrimaryZone -Name "youtube.com" -ZoneFile "youtube.com.dns"
+  Add-DnsServerResourceRecordA -Name "@" -ZoneName "youtube.com" -IPv4Address "0.0.0.0"
+  Add-DnsServerResourceRecordA -Name "www" -ZoneName "youtube.com" -IPv4Address "0.0.0.0"
+
+Yoxlama:
+  Resolve-DnsName youtube.com -Server 192.168.10.10
+  (Cavab: 0.0.0.0 olmalidir)
+
+
+ADDIM 5 - OU, Qruplar, Istifadeciler yarat
+---------------------------------------------
+  Import-Module ActiveDirectory
+
+  # OU-lar
+  New-ADOrganizationalUnit -Name "HR"  -Path "DC=b17son,DC=local"
+  New-ADOrganizationalUnit -Name "SMM" -Path "DC=b17son,DC=local"
+
+  # Security Groups
+  New-ADGroup -Name "HR_users"  -GroupScope Global -GroupCategory Security `
+    -Path "OU=HR,DC=b17son,DC=local"
+  New-ADGroup -Name "SMM_users" -GroupScope Global -GroupCategory Security `
+    -Path "OU=SMM,DC=b17son,DC=local"
+
+  # Istifadeciler
+  $pwd = ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force
+  New-ADUser -Name "HR" -SamAccountName "HR" `
+    -Path "OU=HR,DC=b17son,DC=local" -AccountPassword $pwd -Enabled $true
+  New-ADUser -Name "SMM" -SamAccountName "SMM" `
+    -Path "OU=SMM,DC=b17son,DC=local" -AccountPassword $pwd -Enabled $true
+
+  # Qrupa elave et
+  Add-ADGroupMember -Identity "HR_users"  -Members "HR"
+  Add-ADGroupMember -Identity "SMM_users" -Members "SMM"
+
+
+ADDIM 6 - Shared folder yarat
+------------------------------
+  New-Item -Path "C:\Shared\HR"  -ItemType Directory -Force
+  New-Item -Path "C:\Shared\SMM" -ItemType Directory -Force
+  New-SmbShare -Name "Shared" -Path "C:\Shared" -FullAccess "BUILTIN\Administrators"
+
+Erisim yolu: \\DC1\Shared  veya  \\192.168.10.10\Shared
+
+
+ADDIM 7 - NTFS icazeleri (folder permissions)
+-----------------------------------------------
+HR qovlugu - yalniz HR_users:
+  $hr = "C:\Shared\HR"
+  $acl = Get-Acl $hr
+  $acl.SetAccessRuleProtection($true, $false)
+  $acl.Access | ForEach-Object { $acl.RemoveAccessRule($_) }
+  $rule1 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "BUILTIN\Administrators","FullControl","ContainerInherit,ObjectInherit","None","Allow")
+  $rule2 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "B17SON\HR_users","Modify","ContainerInherit,ObjectInherit","None","Allow")
+  $acl.AddAccessRule($rule1); $acl.AddAccessRule($rule2)
+  Set-Acl $hr $acl
+
+SMM qovlugu - yalniz SMM_users:
+  $smm = "C:\Shared\SMM"
+  $acl = Get-Acl $smm
+  $acl.SetAccessRuleProtection($true, $false)
+  $acl.Access | ForEach-Object { $acl.RemoveAccessRule($_) }
+  $rule1 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "BUILTIN\Administrators","FullControl","ContainerInherit,ObjectInherit","None","Allow")
+  $rule2 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "B17SON\SMM_users","Modify","ContainerInherit,ObjectInherit","None","Allow")
+  $acl.AddAccessRule($rule1); $acl.AddAccessRule($rule2)
+  Set-Acl $smm $acl
+
+
+ADDIM 8 - FSRM: JPG, PNG, MP4 bloklama
+---------------------------------------
+  Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools
+  Import-Module FileServerResourceManager
+
+  New-FsrmFileGroup -Name "Blocked_Media" -IncludePattern @("*.jpg","*.jpeg","*.png","*.mp4")
+  New-FsrmFileScreenTemplate -Name "Block_Media_Files" -IncludeGroup "Blocked_Media" -Active
+  New-FsrmFileScreen -Path "C:\Shared\HR"  -Template "Block_Media_Files" -Active
+  New-FsrmFileScreen -Path "C:\Shared\SMM" -Template "Block_Media_Files" -Active
+
+
+ADDIM 9 - Group Policy (CMD)
+-----------------------------
+  Import-Module GroupPolicy
+
+  # HR - CMD blokla
+  New-GPO -Name "GPO_HR_Block_CommandPrompt"
+  Set-GPRegistryValue -Name "GPO_HR_Block_CommandPrompt" `
+    -Key "HKCU\Software\Policies\Microsoft\Windows\System" `
+    -ValueName "DisableCMD" -Type DWord -Value 2
+  New-GPLink -Name "GPO_HR_Block_CommandPrompt" `
+    -Target "OU=HR,DC=b17son,DC=local"
+
+  # SMM - CMD aciq qalsin
+  New-GPO -Name "GPO_SMM_Allow_CommandPrompt"
+  Set-GPRegistryValue -Name "GPO_SMM_Allow_CommandPrompt" `
+    -Key "HKCU\Software\Policies\Microsoft\Windows\System" `
+    -ValueName "DisableCMD" -Type DWord -Value 0
+  New-GPLink -Name "GPO_SMM_Allow_CommandPrompt" `
+    -Target "OU=SMM,DC=b17son,DC=local"
+
+
+================================================================================
+  BOLME 2: CLIENT-LAR (HR1 ve SMM1)
+================================================================================
+
+ADDIM 10 - HR1 kompüterini domain-e qos
+----------------------------------------
+1. Kompüter adini HR1 et: Rename-Computer -NewName HR1 -Restart
+2. Domain-e qos:
+   $cred = Get-Credential   (Administrator / parol)
+   Add-Computer -DomainName "b17son.local" -Credential $cred `
+     -OUPath "OU=HR,DC=b17son,DC=local" -Force -Restart
+
+3. HR istifadecisi ile login et (HR / P@ssw0rd123!)
+
+
+ADDIM 11 - SMM1 kompüterini domain-e qos
+-----------------------------------------
+1. Kompüter adini SMM1 et: Rename-Computer -NewName SMM1 -Restart
+2. Domain-e qos:
+   $cred = Get-Credential
+   Add-Computer -DomainName "b17son.local" -Credential $cred `
+     -OUPath "OU=SMM,DC=b17son,DC=local" -Force -Restart
+
+3. SMM istifadecisi ile login et (SMM / P@ssw0rd123!)
+
+
+================================================================================
+  BOLME 3: YOXLAMA (MUIELLIME GOSTERMEK UCUN)
+================================================================================
+
+1. Domain Controller
+   Get-ADDomain
+   -> DNSRoot: b17son.local
+
+2. DHCP
+   HR1-de: ipconfig /all
+   -> IP: 192.168.10.51-150 arasi, DHCP Enabled: Yes
+
+3. YouTube blok
+   nslookup youtube.com
+   -> Address: 0.0.0.0
+
+4. Shared folder
+   HR ile:  \\DC1\Shared\HR  (isleyir)
+   HR ile:  \\DC1\Shared\SMM (Access Denied)
+   SMM ile: \\DC1\Shared\SMM (isleyir)
+   SMM ile: \\DC1\Shared\HR  (Access Denied)
+
+5. FSRM
+   test.jpg veya video.mp4 kopyalama -> bloklanmalidir
+
+6. Group Policy
+   HR1-de HR ile login -> cmd yaz -> BLOKLANMALI
+   SMM1-de SMM ile login -> cmd yaz -> ACIQ OLMALI
+   gpupdate /force  (policy yenilemek ucun)
+
+7. Avtomatik yoxlama (serverde):
+   .\08-Verify-Project.ps1
+
+
+================================================================================
+  SKRIPT ILE TEZ QURASDIRMA (SERVERDE)
+================================================================================
+
+Skriptler: C:\Users\cavid\b16-sysadmin-project\scripts\
+
+1. Skriptleri servere kocurun (C:\scripts qovluguna)
+2. 00-Config.ps1-de parolu deyisin
+3. Isledin:
+
+   Set-ExecutionPolicy Bypass -Scope Process -Force
+   cd C:\scripts
+   .\01-Install-DomainController.ps1     (restart)
+   .\Run-All-ServerSetup.ps1             (qalan her sey)
+
+4. Client-larda:
+   .\Join-Domain-Client.ps1 -ComputerName HR1
+   .\Join-Domain-Client.ps1 -ComputerName SMM1
+
+5. Serverde:
+   .\07-Move-Clients-To-OU.ps1
+   .\08-Verify-Project.ps1
+
+
+================================================================================
+  TEZ-TEZ PROBLEMLER
+================================================================================
+
+Problem: Client IP almir
+Helli  : VMware NAT DHCP sondurulub? DHCP scope aktivdir?
+
+Problem: Domain join olmur
+Helli  : Windows 10/11 PRO lazimdir. DNS server 192.168.10.10 olmalidir.
+
+Problem: youtube.com acilir
+Helli  : Client DNS serveri 192.168.10.10 olmalidir (ipconfig /all)
+
+Problem: GPO islemir
+Helli  : gpupdate /force + restart. Kompüter duz OU-dadir?
+
+Problem: Shared folder gorunmur
+Helli  : \\DC1\Shared ve ya \\192.168.10.10\Shared yoxlayin
+
+
+================================================================================
+  LAYIHE CEDVELI (TELABLER)
+================================================================================
+
+No | Teleb                              | Deyeriniz
+---|------------------------------------|----------------------------------
+1  | Domain Controller                  | Windows Server 2019 Core
+2  | Domain adi                         | b17son.local
+3  | Client-lar                         | HR1, SMM1
+4  | DHCP                               | 192.168.10.51 - 192.168.10.150
+5  | DNS youtube blok                   | youtube.com -> 0.0.0.0
+6  | Paylasilan folder                  | Shared (HR, SMM subfolder)
+7  | Security Groups                    | HR_users, SMM_users
+8  | OU                                 | HR, SMM
+9  | Folder permissions                 | HR->HR, SMM->SMM
+10 | FSRM                               | JPG, PNG, MP4 blok
+11 | Group Policy                       | HR: CMD blok / SMM: CMD aciq
+
+================================================================================

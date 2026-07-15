@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Administrator Final Layihə — Tam İzah (b17son.local)</title>
+  <style>
+    :root {
+      --navy: #1a2744;
+      --blue: #0d4f7c;
+      --teal: #1a7a8a;
+      --accent: #0ea5a0;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe4ee;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --warn-bg: #fff7ed;
+      --warn-border: #f59e0b;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #fff;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
+    .hero p { color: #c8e0f0; max-width: 720px; margin: 0 auto; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.7rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    h2 {
+      color: var(--navy);
+      font-size: 1.25rem;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--accent);
+    }
+    h3 {
+      color: var(--blue);
+      font-size: 1.05rem;
+      margin: 1.2rem 0 0.5rem;
+    }
+    p { margin-bottom: 0.7rem; }
+    ul, ol { margin: 0.5rem 0 0.8rem 1.4rem; }
+    li { margin-bottom: 0.35rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--blue); color: #fff; }
+    tr:nth-child(even) { background: #f8fafc; }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 0.7rem 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    code {
+      background: #eef2f7;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--navy);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 99px;
+      margin-bottom: 0.6rem;
+    }
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn-border);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.8rem 0;
+      font-size: 0.92rem;
+    }
+    .ok {
+      background: var(--ok-bg);
+      border-left: 4px solid var(--ok-border);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.8rem 0;
+      font-size: 0.92rem;
+    }
+    .req-num {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 26px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 0.4rem;
+    }
+    .arch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+    .arch-box {
+      border: 2px solid var(--teal);
+      border-radius: 8px;
+      padding: 0.9rem;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+    .arch-box strong { display: block; color: var(--blue); font-size: 1.05rem; margin-bottom: 0.3rem; }
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    @media (max-width: 640px) {
+      .arch { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>System Administrator Final Layihə</h1>
+  <p>Windows Server Domain Infrastructure — Tam İzah və Təlimat<br>
+  <strong>Domain:</strong> b17son.local &nbsp;|&nbsp; <strong>Tələbə:</strong> Cavid</p>
+</div>
+
+<div class="wrap">
+
+<!-- MÜƏLLİMİN TƏLƏBLƏRİ -->
+<section>
+  <span class="badge">Müəllimin Tələbləri</span>
+  <h2>Layihənin Əsas Məqsədi</h2>
+  <p>Real şirkət ssenarisində Windows Server üzərində tam işlək domen infrastrukturu qurmaq. Tələbə Active Directory, DHCP, DNS, Fayl Server, FSRM və Group Policy kimi əsas sistem inzibatçılığı mövzularını praktik olaraq öyrənməlidir.</p>
+
+  <h3>11 Əsas Tələb (Müəllimin Dediyi Kimi)</h3>
+  <table>
+    <tr><th>№</th><th>Tələb</th><th>İzah</th></tr>
+    <tr>
+      <td>1</td>
+      <td>1 server → Domain Controller (Active Directory)</td>
+      <td>Windows Server 2019 Core üzərində Domain Controller kimi qurulur. Active Directory quraşdırılır ki, bütün istifadəçilər və kompüterlər mərkəzi şəkildə idarə olunsun.</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Domain adı</td>
+      <td>Şirkətin domen adı. İlk domain və ilk forest olduğu üçün ad seçilir. <strong>Bu layihədə:</strong> b17son.local</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>2 client (HR1 və SMM1) domain-ə qoşulur</td>
+      <td>İki ədəd Windows 10/11 kompüter domain-ə qoşulur. Adları HR1 və SMM1 olur. Client-lər NAT şəbəkəsində olur.</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>DHCP Server quraşdırmaq</td>
+      <td>Serverdə DHCP rolunu quraşdırırıq. Client-lər serverdən avtomatik IP ünvanı alır. Əl ilə IP qoymaq lazım olmur.</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>DNS + youtube.com bloklama</td>
+      <td>Serverdə DNS quraşdırılır. youtube.com adlı zona yaradılır və 0.0.0.0 IP yazılır. Şirkət daxilində heç kim YouTube-a girə bilmir (DNS sinkhole).</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Paylaşılmış folder + HR və SMM subfolderləri</td>
+      <td>Serverdə paylaşılmış folder yaradılır. İçində HR və SMM subfolderləri olur. <strong>Bu layihədə folder adı:</strong> Shared (\\DC1\Shared)</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Security Groups: HR_users və SMM_users</td>
+      <td>İki qrup yaradılır. HR istifadəçisi HR_users qrupuna, SMM istifadəçisi SMM_users qrupuna üzv edilir. İcazələr qrup vasitəsilə verilir.</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>Organizational Units (OU): HR və SMM</td>
+      <td>Domain içində iki OU yaradılır: HR və SMM. Client-lər və istifadəçilər bu OU-lara yerləşdirilir. Group Policy-ləri ayırmaq üçün lazımdır.</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>Permissions: HR yalnız HR folderə, SMM yalnız SMM folderə</td>
+      <td>HR subfolderinə yalnız HR_users qrupuna icazə verilir. SMM subfolderinə yalnız SMM_users qrupuna icazə verilir. HR SMM-in sənədlərini görə bilmir və əksinə.</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>FSRM: JPG, PNG, MP4 bloklama</td>
+      <td>File Server Resource Manager (FSRM) quraşdırılır. Həm HR, həm də SMM qovluğunda şəkil və video fayllarının (JPG, PNG, MP4) yüklənməsi bloklanır.</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>Group Policy: HR-də CMD blok, SMM-də CMD açıq</td>
+      <td>HR OU-ya bağlanan GPO → Command Prompt (CMD) bloklanır. SMM OU-ya bağlanan GPO → CMD normal işləyir. Müxtəlif departamentlərə fərqli qaydalar tətbiq etmək üçündür.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- PARAMETRLƏR -->
+<section>
+  <span class="badge">Konfiqurasiya</span>
+  <h2>Layihə Parametrləri (Mənim Seçimlərim)</h2>
+  <table>
+    <tr><th>Parametr</th><th>Dəyər</th></tr>
+    <tr><td>Domain adı</td><td>b17son.local</td></tr>
+    <tr><td>NetBIOS adı</td><td>B17SON</td></tr>
+    <tr><td>Server adı / IP</td><td>DC1 / 192.168.10.10</td></tr>
+    <tr><td>Subnet Mask</td><td>255.255.255.0</td></tr>
+    <tr><td>Gateway</td><td>192.168.10.1</td></tr>
+    <tr><td>DHCP aralığı</td><td>192.168.10.51 – 192.168.10.150</td></tr>
+    <tr><td>Paylaşılan folder</td><td>Shared (C:\Shared)</td></tr>
+    <tr><td>Subfolderlər</td><td>HR, SMM</td></tr>
+    <tr><td>OU adları</td><td>HR, SMM</td></tr>
+    <tr><td>Qrup adları</td><td>HR_users, SMM_users</td></tr>
+    <tr><td>İstifadəçi adları</td><td>HR, SMM</td></tr>
+    <tr><td>Client adları</td><td>HR1, SMM1</td></tr>
+    <tr><td>GPO adları</td><td>GPO_HR_Block_CommandPrompt, GPO_SMM_Allow_CommandPrompt</td></tr>
+    <tr><td>Parol</td><td>P@ssw0rd123! (öz parolunuzla dəyişin)</td></tr>
+  </table>
+</section>
+
+<!-- VM VƏ ŞƏBƏKƏ -->
+<section>
+  <span class="badge">VMware Lab</span>
+  <h2>Virtual Maşınlar və Şəbəkə</h2>
+  <div class="arch">
+    <div class="arch-box">
+      <strong>DC1</strong>
+      Windows Server 2019 Core<br>
+      Domain Controller<br>
+      IP: 192.168.10.10 (statik)
+    </div>
+    <div class="arch-box">
+      <strong>HR1</strong>
+      Windows 10/11 Pro<br>
+      OU=HR<br>
+      IP: DHCP (.51–.150)
+    </div>
+    <div class="arch-box">
+      <strong>SMM1</strong>
+      Windows 10/11 Pro<br>
+      OU=SMM<br>
+      IP: DHCP (.51–.150)
+    </div>
+  </div>
+  <ul>
+    <li>Üç VM-in network adapteri: <strong>NAT</strong> (192.168.10.0/24)</li>
+    <li>VMware → Edit → Virtual Network Editor → VMnet8 → NAT Settings</li>
+    <li><strong>"Use local DHCP service to distribute IP addresses to VMs"</strong> seçimini SİLİN (uncheck)</li>
+    <li>Server statik IP alır, client-lar server DHCP-sindən IP alır</li>
+  </ul>
+  <div class="note">
+    ⚠️ <strong>Vacib:</strong> Windows Home edition domain-ə qoşula bilməz! Yalnız Windows 10/11 <strong>Pro</strong> və ya Enterprise lazımdır. Ubuntu və ya Linux işləmir — layihə Windows Active Directory tələb edir.
+  </div>
+</section>
+
+<!-- BÖLMƏ 1: SERVER -->
+<section>
+  <span class="badge">Bölmə 1 — Server</span>
+  <h2>Windows Server 2019 Core — Domain Controller Qurulumu</h2>
+
+  <h3><span class="req-num">1</span> Addım 1 — Server IP Təyin Et və Ad Dəyiş</h3>
+  <p>PowerShell-i <strong>Administrator</strong> kimi açın:</p>
+  <pre>New-NetIPAddress -InterfaceIndex (Get-NetAdapter | ? Status -eq Up).ifIndex `
+  -IPAddress 192.168.10.10 -PrefixLength 24 -DefaultGateway 192.168.10.1
+Set-DnsClientServerAddress -InterfaceIndex (Get-NetAdapter | ? Status -eq Up).ifIndex `
+  -ServerAddresses 127.0.0.1
+Rename-Computer -NewName DC1 -Restart</pre>
+  <div class="ok"><strong>Yoxlama:</strong> Restartdan sonra <code>ipconfig</code> → IP: 192.168.10.10</div>
+
+  <h3><span class="req-num">2</span> Addım 2 — Active Directory (Domain Controller)</h3>
+  <p>Restartdan sonra PowerShell (Administrator):</p>
+  <pre>Install-WindowsFeature AD-Domain-Services, DNS -IncludeManagementTools
+
+$pwd = ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force
+Install-ADDSForest `
+  -DomainName "b17son.local" `
+  -DomainNetbiosName "B17SON" `
+  -SafeModeAdministratorPassword $pwd `
+  -InstallDns -Force</pre>
+  <p>Server yenidən başlayacaq.</p>
+  <div class="ok"><strong>Yoxlama:</strong> <code>Get-ADDomain</code> → DNSRoot: b17son.local</div>
+
+  <h3><span class="req-num">3</span> Addım 3 — DHCP Server</h3>
+  <pre>Install-WindowsFeature DHCP -IncludeManagementTools
+
+Add-DhcpServerv4Scope -Name "B17SON Client Scope" `
+  -StartRange 192.168.10.51 -EndRange 192.168.10.150 `
+  -SubnetMask 255.255.255.0
+
+Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 `
+  -DnsServer 192.168.10.10 -Router 192.168.10.1 -DnsDomain b17son.local
+
+Add-DhcpServerInDC -DnsName "DC1.b17son.local"</pre>
+  <div class="ok"><strong>Yoxlama:</strong> HR1-də <code>ipconfig /all</code> → IP 192.168.10.51–150 arası, DHCP Enabled: Yes</div>
+
+  <h3><span class="req-num">4</span> Addım 4 — DNS: youtube.com Bloklama (0.0.0.0)</h3>
+  <pre>Add-DnsServerPrimaryZone -Name "youtube.com" -ZoneFile "youtube.com.dns"
+Add-DnsServerResourceRecordA -Name "@" -ZoneName "youtube.com" -IPv4Address "0.0.0.0"
+Add-DnsServerResourceRecordA -Name "www" -ZoneName "youtube.com" -IPv4Address "0.0.0.0"</pre>
+  <div class="ok"><strong>Yoxlama:</strong> <code>nslookup youtube.com</code> → Address: 0.0.0.0</div>
+
+  <h3><span class="req-num">5</span> Addım 5 — OU, Qruplar, İstifadəçilər</h3>
+  <pre>Import-Module ActiveDirectory
+
+# OU-lar
+New-ADOrganizationalUnit -Name "HR"  -Path "DC=b17son,DC=local"
+New-ADOrganizationalUnit -Name "SMM" -Path "DC=b17son,DC=local"
+
+# Security Groups
+New-ADGroup -Name "HR_users"  -GroupScope Global -GroupCategory Security `
+  -Path "OU=HR,DC=b17son,DC=local"
+New-ADGroup -Name "SMM_users" -GroupScope Global -GroupCategory Security `
+  -Path "OU=SMM,DC=b17son,DC=local"
+
+# İstifadəçilər
+$pwd = ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force
+New-ADUser -Name "HR" -SamAccountName "HR" `
+  -Path "OU=HR,DC=b17son,DC=local" -AccountPassword $pwd -Enabled $true
+New-ADUser -Name "SMM" -SamAccountName "SMM" `
+  -Path "OU=SMM,DC=b17son,DC=local" -AccountPassword $pwd -Enabled $true
+
+# Qrupa əlavə et
+Add-ADGroupMember -Identity "HR_users"  -Members "HR"
+Add-ADGroupMember -Identity "SMM_users" -Members "SMM"</pre>
+  <p><strong>AD Strukturu:</strong></p>
+  <pre>b17son.local
+├── OU=HR
+│   ├── User: HR
+│   ├── Group: HR_users
+│   └── Computer: HR1
+└── OU=SMM
+    ├── User: SMM
+    ├── Group: SMM_users
+    └── Computer: SMM1</pre>
+
+  <h3><span class="req-num">6</span> Addım 6 — Shared Folder Yarat</h3>
+  <pre>New-Item -Path "C:\Shared\HR"  -ItemType Directory -Force
+New-Item -Path "C:\Shared\SMM" -ItemType Directory -Force
+New-SmbShare -Name "Shared" -Path "C:\Shared" -FullAccess "BUILTIN\Administrators"</pre>
+  <p>Erişim yolu: <code>\\DC1\Shared</code> və ya <code>\\192.168.10.10\Shared</code></p>
+
+  <h3><span class="req-num">7</span> Addım 7 — NTFS İcazələri (Folder Permissions)</h3>
+  <p><strong>HR qovluğu — yalnız HR_users:</strong></p>
+  <pre>$hr = "C:\Shared\HR"
+$acl = Get-Acl $hr
+$acl.SetAccessRuleProtection($true, $false)
+$acl.Access | ForEach-Object { $acl.RemoveAccessRule($_) }
+$rule1 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+  "BUILTIN\Administrators","FullControl","ContainerInherit,ObjectInherit","None","Allow")
+$rule2 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+  "B17SON\HR_users","Modify","ContainerInherit,ObjectInherit","None","Allow")
+$acl.AddAccessRule($rule1); $acl.AddAccessRule($rule2)
+Set-Acl $hr $acl</pre>
+  <p><strong>SMM qovluğu — yalnız SMM_users:</strong></p>
+  <pre>$smm = "C:\Shared\SMM"
+$acl = Get-Acl $smm
+$acl.SetAccessRuleProtection($true, $false)
+$acl.Access | ForEach-Object { $acl.RemoveAccessRule($_) }
+$rule1 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+  "BUILTIN\Administrators","FullControl","ContainerInherit,ObjectInherit","None","Allow")
+$rule2 = New-Object System.Security.AccessControl.FileSystemAccessRule(
+  "B17SON\SMM_users","Modify","ContainerInherit,ObjectInherit","None","Allow")
+$acl.AddAccessRule($rule1); $acl.AddAccessRule($rule2)
+Set-Acl $smm $acl</pre>
+  <table>
+    <tr><th>İstifadəçi</th><th>\\DC1\Shared\HR</th><th>\\DC1\Shared\SMM</th></tr>
+    <tr><td>HR</td><td>✅ İcazə var</td><td>❌ Access Denied</td></tr>
+    <tr><td>SMM</td><td>❌ Access Denied</td><td>✅ İcazə var</td></tr>
+  </table>
+
+  <h3><span class="req-num">8</span> Addım 8 — FSRM: JPG, PNG, MP4 Bloklama</h3>
+  <pre>Install-WindowsFeature FS-Resource-Manager -IncludeManagementTools
+Import-Module FileServerResourceManager
+
+New-FsrmFileGroup -Name "Blocked_Media" -IncludePattern @("*.jpg","*.jpeg","*.png","*.mp4")
+New-FsrmFileScreenTemplate -Name "Block_Media_Files" -IncludeGroup "Blocked_Media" -Active
+New-FsrmFileScreen -Path "C:\Shared\HR"  -Template "Block_Media_Files" -Active
+New-FsrmFileScreen -Path "C:\Shared\SMM" -Template "Block_Media_Files" -Active</pre>
+  <div class="ok"><strong>Yoxlama:</strong> test.jpg və ya video.mp4 kopyalama → bloklanmalıdır</div>
+
+  <h3><span class="req-num">9</span> Addım 9 — Group Policy (CMD)</h3>
+  <pre>Import-Module GroupPolicy
+
+# HR — CMD blokla
+New-GPO -Name "GPO_HR_Block_CommandPrompt"
+Set-GPRegistryValue -Name "GPO_HR_Block_CommandPrompt" `
+  -Key "HKCU\Software\Policies\Microsoft\Windows\System" `
+  -ValueName "DisableCMD" -Type DWord -Value 2
+New-GPLink -Name "GPO_HR_Block_CommandPrompt" `
+  -Target "OU=HR,DC=b17son,DC=local"
+
+# SMM — CMD açıq qalsın
+New-GPO -Name "GPO_SMM_Allow_CommandPrompt"
+Set-GPRegistryValue -Name "GPO_SMM_Allow_CommandPrompt" `
+  -Key "HKCU\Software\Policies\Microsoft\Windows\System" `
+  -ValueName "DisableCMD" -Type DWord -Value 0
+New-GPLink -Name "GPO_SMM_Allow_CommandPrompt" `
+  -Target "OU=SMM,DC=b17son,DC=local"</pre>
+  <div class="ok"><strong>Yoxlama:</strong> HR1-də HR ilə login → cmd BLOKLANMALI. SMM1-də SMM ilə login → cmd AÇIQ OLMALI. <code>gpupdate /force</code></div>
+</section>
+
+<!-- BÖLMƏ 2: CLIENT -->
+<section>
+  <span class="badge">Bölmə 2 — Client-lar</span>
+  <h2>HR1 və SMM1 — Domain-ə Qoşulma</h2>
+
+  <div class="note">
+    ⚠️ Hər client üçün ayrıca VM lazımdır. Bir Windows ISO kifayətdir — eyni ISO ilə hər iki VM-i quraşdırın. RAM: hər VM üçün minimum 2 GB tövsiyə olunur.
+  </div>
+
+  <h3>Addım 10 — HR1 Kompüterini Domain-ə Qoş</h3>
+  <ol>
+    <li>Windows 10/11 <strong>Pro</strong> quraşdır (NAT network)</li>
+    <li>Kompüter adını HR1 et:</li>
+  </ol>
+  <pre>Rename-Computer -NewName HR1 -Restart</pre>
+  <p>Restartdan sonra domain-ə qoş:</p>
+  <pre>$cred = Get-Credential   # Administrator / parol daxil et
+Add-Computer -DomainName "b17son.local" -Credential $cred `
+  -OUPath "OU=HR,DC=b17son,DC=local" -Force -Restart</pre>
+  <p>HR istifadəçisi ilə login et: <strong>HR / P@ssw0rd123!</strong></p>
+
+  <h3>Addım 11 — SMM1 Kompüterini Domain-ə Qoş</h3>
+  <ol>
+    <li>İkinci VM yarat, Windows 10/11 Pro quraşdır</li>
+    <li>Kompüter adını SMM1 et:</li>
+  </ol>
+  <pre>Rename-Computer -NewName SMM1 -Restart</pre>
+  <p>Restartdan sonra domain-ə qoş:</p>
+  <pre>$cred = Get-Credential
+Add-Computer -DomainName "b17son.local" -Credential $cred `
+  -OUPath "OU=SMM,DC=b17son,DC=local" -Force -Restart</pre>
+  <p>SMM istifadəçisi ilə login et: <strong>SMM / P@ssw0rd123!</strong></p>
+</section>
+
+<!-- BÖLMƏ 3: YOXLAMA -->
+<section>
+  <span class="badge">Bölmə 3 — Müəllimə Göstərmə</span>
+  <h2>Yoxlama (Müəllimə Göstərmək Üçün)</h2>
+  <table>
+    <tr><th>№</th><th>Tələb</th><th>Necə Göstərmək</th><th>Gözlənilən Nəticə</th></tr>
+    <tr><td>1</td><td>Domain Controller</td><td><code>Get-ADDomain</code></td><td>DNSRoot: b17son.local</td></tr>
+    <tr><td>2</td><td>Domain adı</td><td>Get-ADDomain</td><td>b17son.local</td></tr>
+    <tr><td>3</td><td>HR1 / SMM1</td><td><code>Get-ADComputer -Filter *</code></td><td>HR1 və SMM1 görünür</td></tr>
+    <tr><td>4</td><td>DHCP</td><td>HR1-də <code>ipconfig /all</code></td><td>IP .51–.150, DHCP Enabled: Yes</td></tr>
+    <tr><td>5</td><td>YouTube blok</td><td><code>nslookup youtube.com</code></td><td>Address: 0.0.0.0</td></tr>
+    <tr><td>6</td><td>Shared folder</td><td><code>\\DC1\Shared</code></td><td>HR və SMM qovluqları görünür</td></tr>
+    <tr><td>7</td><td>Security Groups</td><td>AD Users & Computers</td><td>HR_users, SMM_users</td></tr>
+    <tr><td>8</td><td>OU HR / SMM</td><td>AD Users & Computers</td><td>OU=HR, OU=SMM</td></tr>
+    <tr><td>9</td><td>Folder permissions</td><td>Cross-access test</td><td>HR→SMM denied, SMM→HR denied</td></tr>
+    <tr><td>10</td><td>FSRM</td><td>test.jpg kopyala</td><td>Bloklanır</td></tr>
+    <tr><td>11</td><td>GPO CMD</td><td>Win+R → cmd</td><td>HR1 blok, SMM1 açıq</td></tr>
+  </table>
+
+  <h3>Canlı Demo Axını (5 dəqiqə)</h3>
+  <ol>
+    <li>Serverdə: <code>Get-ADDomain</code> göstər</li>
+    <li>HR1-də: <code>ipconfig /all</code> (DHCP IP)</li>
+    <li>Client-də: <code>nslookup youtube.com</code> → 0.0.0.0</li>
+    <li>HR ilə: <code>\\DC1\Shared\HR</code> (OK) və <code>\\DC1\Shared\SMM</code> (Denied)</li>
+    <li>test.jpg kopyala → FSRM blok</li>
+    <li>HR1-də cmd blok, SMM1-də cmd açıq</li>
+    <li>Serverdə: <code>.\08-Verify-Project.ps1</code> → <strong>11/11 PASS</strong></li>
+  </ol>
+</section>
+
+<!-- PROBLEMLƏR -->
+<section>
+  <span class="badge">Kömək</span>
+  <h2>Tez-Tez Problemlər və Həlləri</h2>
+  <table>
+    <tr><th>Problem</th><th>Həll</th></tr>
+    <tr><td>Client IP almır</td><td>VMware NAT DHCP söndürülüb? DHCP scope aktivdir?</td></tr>
+    <tr><td>Domain join olmur</td><td>Windows 10/11 Pro lazımdır. DNS server 192.168.10.10 olmalıdır.</td></tr>
+    <tr><td>youtube.com açılır</td><td>Client DNS serveri 192.168.10.10 olmalıdır (ipconfig /all)</td></tr>
+    <tr><td>GPO işləmir</td><td>gpupdate /force + restart. Kompüter düz OU-dadır?</td></tr>
+    <tr><td>Shared folder görünmür</td><td>\\DC1\Shared və ya \\192.168.10.10\Shared yoxlayın</td></tr>
+  </table>
+</section>
+
+<!-- SKRİPTLƏR -->
+<section>
+  <span class="badge">Avtomatlaşdırma</span>
+  <h2>Skriptlərlə Tez Quraşdırma</h2>
+  <p>Skriptlər: <code>C:\Users\cavid\b16-sysadmin-project\scripts\</code></p>
+  <ol>
+    <li>Skriptləri serverə köçürün (məs: C:\scripts)</li>
+    <li>00-Config.ps1-də parolu dəyişin</li>
+    <li>Serverdə işlədin:</li>
+  </ol>
+  <pre>Set-ExecutionPolicy Bypass -Scope Process -Force
+cd C:\scripts
+.\01-Install-DomainController.ps1     # restart
+.\Run-All-ServerSetup.ps1             # qalan hər şey</pre>
+  <p>Client-larda:</p>
+  <pre>.\Join-Domain-Client.ps1 -ComputerName HR1
+.\Join-Domain-Client.ps1 -ComputerName SMM1</pre>
+  <p>Serverdə:</p>
+  <pre>.\07-Move-Clients-To-OU.ps1
+.\08-Verify-Project.ps1</pre>
+</section>
+
+</div>
+
+<footer>
+  System Administrator Final Layihə · b17son.local · Cavid<br>
+  Fayl: LAYIHE-TAM-IZAH.html
+</footer>
+
+</body>
+</html>

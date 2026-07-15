@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs & temp
+*.log
+*.tmp
+*.temp
+
+# Local secrets / personal overrides (never commit real passwords)
+secrets.ps1
+.env
+.env.*
+local-config.ps1
+
+# Optional large binaries you may keep offline
+*.iso
+*.vmdk
+*.vdi
+*.vhdx

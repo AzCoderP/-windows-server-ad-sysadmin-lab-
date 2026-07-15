@@ -1,0 +1,342 @@
+================================================================================
+  B17SON LAYIHE - MUELLIM UCUN SADƏ CLI YOXLAMA
+  Domain: b17son.local | Server IP: 192.168.10.10
+  Harada yazilir: SERVER-de PowerShell (Administrator)
+================================================================================
+  Bu fayl yalniz YOXLAMA emrleridir.
+  Muellim "goster" deyecek -> kopyala, yapisdir, neticeni de.
+================================================================================
+
+
+----------------------------------------
+ETAP 1: SERVER + DOMAIN CONTROLLER
+----------------------------------------
+Ne yoxlayiriq? Server DC-dir, domain b17son.local-dir.
+
+Emrler:
+
+hostname
+  -> netice: DC1 (ve ya server adin)
+
+ipconfig
+  -> IP: 192.168.10.10 olmalidir
+
+Get-ADDomain
+  -> DNSRoot: b17son.local
+
+Get-WindowsFeature AD-Domain-Services
+  -> InstallState: Installed
+
+systeminfo | findstr /B /C:"Domain"
+  -> Domain: b17son.local
+
+Muellime de: "Server Domain Controller-dir, domain adi b17son.local-dir."
+
+
+----------------------------------------
+ETAP 2: DNS
+----------------------------------------
+Ne yoxlayiriq? DNS isleyir, youtube.com bloklanib.
+
+Emrler:
+
+Get-WindowsFeature DNS
+  -> InstallState: Installed
+
+Get-DnsServerZone
+  -> youtube.com siyahida olmalidir
+
+Resolve-DnsName youtube.com
+  -> IPAddress: 0.0.0.0  (BLOK)
+
+nslookup youtube.com
+  -> Address: 0.0.0.0
+
+Resolve-DnsName www.youtube.com
+  -> 0.0.0.0
+
+Muellime de: "youtube.com DNS-de 0.0.0.0-a yonlendirilib, bloklanib."
+
+
+----------------------------------------
+ETAP 3: DHCP
+----------------------------------------
+Ne yoxlayiriq? DHCP scope var, klientlere IP verir.
+
+Emrler:
+
+Get-WindowsFeature DHCP
+  -> InstallState: Installed
+
+Get-DhcpServerv4Scope
+  -> StartRange 192.168.10.51
+  -> EndRange   192.168.10.150
+
+Get-DhcpServerv4OptionValue -ScopeId 192.168.10.0
+  -> DNS: 192.168.10.10
+  -> Router: 192.168.10.1
+
+Get-DhcpServerv4Lease -ScopeId 192.168.10.0
+  -> HR1 / SMM1 lease-leri gorune biler
+
+Muellime de: "DHCP 51-150 arasi IP verir, DNS ve Gateway serverden gelir."
+
+
+----------------------------------------
+ETAP 4: OU (Organizational Unit)
+----------------------------------------
+Ne yoxlayiriq? HR ve SMM OU-lari var.
+
+Emrler:
+
+Get-ADOrganizationalUnit -Filter * | Format-Table Name, DistinguishedName
+  -> HR  ve  SMM  gorunmelidir
+
+Get-ADOrganizationalUnit -Identity "OU=HR,DC=b17son,DC=local"
+Get-ADOrganizationalUnit -Identity "OU=SMM,DC=b17son,DC=local"
+
+Muellime de: "Iki OU yaradilib: HR ve SMM."
+
+
+----------------------------------------
+ETAP 5: QRUPLAR
+----------------------------------------
+Ne yoxlayiriq? HR_users ve SMM_users security group-laridir.
+
+Emrler:
+
+Get-ADGroup -Filter * | Where-Object Name -like "*_users" | Format-Table Name, GroupScope, GroupCategory
+  -> HR_users   Global  Security
+  -> SMM_users  Global  Security
+
+Get-ADGroupMember HR_users
+  -> HR istifadecisi
+
+Get-ADGroupMember SMM_users
+  -> SMM istifadecisi
+
+Muellime de: "HR_users ve SMM_users global security qruplardir."
+
+
+----------------------------------------
+ETAP 6: ISTIFADECILER
+----------------------------------------
+Ne yoxlayiriq? HR ve SMM user-lari var ve OU-dadirlar.
+
+Emrler:
+
+Get-ADUser -Filter * | Format-Table Name, SamAccountName, Enabled, DistinguishedName
+  -> HR  -> OU=HR
+  -> SMM -> OU=SMM
+
+Get-ADUser HR -Properties MemberOf | Select-Object Name, MemberOf
+Get-ADUser SMM -Properties MemberOf | Select-Object Name, MemberOf
+
+whoami
+  -> (serverde admin kimi) B17SON\Administrator ola biler
+
+Muellime de: "HR user HR OU-dadir, SMM user SMM OU-dadir."
+
+
+----------------------------------------
+ETAP 7: FAYL PAYLASIMI (SMB SHARE)
+----------------------------------------
+Ne yoxlayiriq? Shared share ve HR/SMM qovluqlari var.
+
+Emrler:
+
+dir C:\Shared
+  -> HR
+  -> SMM
+
+Get-SmbShare
+  -> Name: Shared   Path: C:\Shared
+
+Get-SmbShareAccess Shared
+  -> kim share-e daxil ola biler
+
+net share
+  -> Shared  C:\Shared
+
+Muellime de: "Paylasim: \\DC1\Shared ve ya \\192.168.10.10\Shared"
+
+
+----------------------------------------
+ETAP 8: NTFS ICAZELERI (PERMISSIONS)
+----------------------------------------
+Ne yoxlayiriq? HR yalniz HR folderine, SMM yalniz SMM-e gire bilir.
+
+Emrler:
+
+icacls C:\Shared\HR
+  -> HR_users: (M) Modify olmalidir
+  -> SMM_users olmamalidir
+
+icacls C:\Shared\SMM
+  -> SMM_users: (M) Modify olmalidir
+  -> HR_users olmamalidir
+
+Get-Acl C:\Shared\HR | Format-List
+Get-Acl C:\Shared\SMM | Format-List
+
+Muellime de: "HR qovluguna yalniz HR_users, SMM qovluguna yalniz SMM_users."
+
+
+----------------------------------------
+ETAP 9: FSRM (kvota / file screen)
+----------------------------------------
+Ne yoxlayiriq? FSRM qurasdirilib, kvota ve ya file screen var.
+
+Emrler:
+
+Get-WindowsFeature FS-Resource-Manager
+  -> InstallState: Installed
+
+Get-FsrmQuota
+  -> C:\Shared\HR ve ya SMM ucun kvota (mes: 100MB)
+
+Get-FsrmFileScreen
+  -> file screen qaydalar
+
+Muellime de: "FSRM ile qovluqlara limit (kvota) ve file screen qoyulub."
+
+
+----------------------------------------
+ETAP 10: GPO (Group Policy)
+----------------------------------------
+Ne yoxlayiriq? HR-da CMD blok, SMM-da CMD aciq.
+
+Emrler:
+
+Get-GPO -All | Where-Object DisplayName -like "GPO_*" | Format-Table DisplayName, GpoStatus
+  -> GPO_HR_Block_CommandPrompt
+  -> GPO_SMM_Allow_CommandPrompt
+
+Get-GPInheritance -Target "OU=HR,DC=b17son,DC=local"
+  -> GPO_HR_Block_CommandPrompt baglanib
+
+Get-GPInheritance -Target "OU=SMM,DC=b17son,DC=local"
+  -> GPO_SMM_Allow_CommandPrompt baglanib
+
+Get-GPOReport -Name "GPO_HR_Block_CommandPrompt" -ReportType Html -Path C:\gpo-hr.html
+  -> (isteğe bagli) HTML hesabat
+
+Muellime de:
+  "HR OU-da CMD baglanib (DisableCMD).
+   SMM OU-da CMD aciqdir."
+
+
+----------------------------------------
+ETAP 11: KLIENTLER (HR1, SMM1) - DOMAIN-DE
+----------------------------------------
+Ne yoxlayiriq? Kompüterler domain-dedir ve dogru OU-dadirlar.
+SERVER-de:
+
+Emrler:
+
+Get-ADComputer -Filter * | Format-Table Name, DistinguishedName
+  -> HR1  OU=HR...
+  -> SMM1 OU=SMM...
+
+Get-ADComputer HR1
+Get-ADComputer SMM1
+
+KLIENT-de (HR1 ve ya SMM1):
+
+hostname
+  -> HR1 ve ya SMM1
+
+systeminfo | findstr /B /C:"Domain"
+  -> Domain: b17son.local
+
+ipconfig /all
+  -> DHCP Enabled: Yes
+  -> IPv4: 192.168.10.51-150 arasi
+  -> DNS: 192.168.10.10
+
+ping 192.168.10.10
+  -> Reply olmalidir
+
+nslookup youtube.com
+  -> 0.0.0.0 (blok)
+
+gpupdate /force
+  -> siyaseti tazeleyir
+
+gpresult /r
+  -> hansı GPO-lar tetbiq olunub
+
+Muellime de: "HR1 HR OU-dadir, SMM1 SMM OU-dadir, DHCP ile IP alirlar."
+
+
+----------------------------------------
+ETAP 12: KLIENTDE PRAKTIKI TEST (muellim sevecek)
+----------------------------------------
+
+--- HR user ile login (HR1 kompüterinde) ---
+1) CMD ac -> acilmamalidir (GPO blok)
+2) Explorer: \\192.168.10.10\Shared
+   - HR qovluguna daxil ola bilmeli
+   - SMM qovluguna daxil OLA BILMEMELI
+3) Brauzer: youtube.com -> acilmamalidir / getmir
+
+--- SMM user ile login (SMM1 kompüterinde) ---
+1) CMD ac -> acilmalidir
+2) Explorer: \\192.168.10.10\Shared
+   - SMM qovluguna daxil ola bilmeli
+   - HR qovluguna daxil OLA BILMEMELI
+3) youtube.com -> blok
+
+
+----------------------------------------
+SÜRƏTLİ "HAMISI BİR YERDƏ" (serverde kopyala-yapisdir)
+----------------------------------------
+Asagidakilari sirayla yaz:
+
+hostname
+ipconfig
+Get-ADDomain
+Get-ADOrganizationalUnit -Filter * | ft Name
+Get-ADGroup -Filter "Name -like '*_users'" | ft Name
+Get-ADUser -Filter * | ft Name, SamAccountName
+Get-ADComputer -Filter * | ft Name, DistinguishedName
+Get-DhcpServerv4Scope
+Resolve-DnsName youtube.com
+Get-SmbShare
+icacls C:\Shared\HR
+icacls C:\Shared\SMM
+Get-GPO -All | Where-Object DisplayName -like "GPO_*" | ft DisplayName
+Get-WindowsFeature FS-Resource-Manager
+
+
+----------------------------------------
+QISA YADDA SAXLA (1 sehife)
+----------------------------------------
+Domain     = b17son.local
+Server IP  = 192.168.10.10
+DHCP       = 192.168.10.51 - 150
+OU         = HR , SMM
+Qrup       = HR_users , SMM_users
+User       = HR , SMM
+PC         = HR1 , SMM1
+Share      = \\192.168.10.10\Shared
+GPO HR     = CMD BLOK
+GPO SMM    = CMD ACIQ
+YouTube    = 0.0.0.0 (DNS blok)
+
+
+----------------------------------------
+EHMIYYETLI QEYDLER
+----------------------------------------
+1) Emrler PowerShell-de (Admin) yazilir.
+2) AD emrleri yalniz Domain Controller-de isleyir.
+3) Get-AD* emrleri ucun: Import-Module ActiveDirectory
+4) Klientde domain user ile login ol:
+     Username: B17SON\HR   ve ya  HR@b17son.local
+     Username: B17SON\SMM  ve ya  SMM@b17son.local
+5) Parol (default layihe): P@ssw0rd123!
+
+================================================================================
+  Ugurlu muellim yoxlamasi! Bu fayli NotePad-de acib baxa bilersen.
+  Yol: C:\Users\cavid\b16-sysadmin-project\MUELLIM-Yoxlama-CLI-Sadə.txt
+================================================================================
